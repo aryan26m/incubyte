@@ -20,6 +20,34 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required')
 });
 
+const categoryField = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
+  z.enum(EVENT_CATEGORIES)
+);
+
+const isoDateTimeField = z
+  .string()
+  .refine((val) => !Number.isNaN(new Date(val).getTime()), {
+    message: 'dateTime must be a valid ISO date/time'
+  });
+
+const eventBaseFields = {
+  eventCode: z.string().trim().min(2, 'Event code is required').max(40),
+  name: z.string().trim().min(2, 'Event name is required').max(150),
+  venue: z.string().trim().min(2, 'Venue is required').max(200),
+  category: categoryField,
+  dateTime: isoDateTimeField,
+  ticketPrice: z.coerce.number().finite().min(0, 'Ticket price must be non-negative'),
+  seatsAvailable: z.coerce
+    .number()
+    .int('Seats available must be a whole integer')
+    .min(0, 'Seats available cannot be negative'),
+  description: z.string().max(2000).optional(),
+  imageUrl: z.string().url('imageUrl must be a valid URL').or(z.literal('')).optional(),
+  hostName: z.string().max(120).optional(),
+  doorsOpen: z.string().max(40).optional()
+};
+
 function preprocessEventPayload(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object') return raw;
   const obj = raw as Record<string, unknown>;
@@ -35,61 +63,13 @@ function preprocessEventPayload(raw: unknown): unknown {
   };
 }
 
-export const createEventSchema = z.preprocess(
-  preprocessEventPayload,
-  z.object({
-    eventCode: z.string().trim().min(2, 'Event code is required').max(40),
-    name: z.string().trim().min(2, 'Event name is required').max(150),
-    venue: z.string().trim().min(2, 'Venue is required').max(200),
-    category: z.preprocess(
-      (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
-      z.enum(EVENT_CATEGORIES)
-    ),
-    dateTime: z.string().refine((val) => !Number.isNaN(new Date(val).getTime()), {
-      message: 'dateTime must be a valid ISO date/time'
-    }),
-    ticketPrice: z.coerce.number().finite().min(0, 'Ticket price must be non-negative'),
-    seatsAvailable: z.coerce
-      .number()
-      .int('Seats available must be a whole integer')
-      .min(0, 'Seats available cannot be negative'),
-    description: z.string().max(2000).optional(),
-    imageUrl: z.string().url('imageUrl must be a valid URL').or(z.literal('')).optional(),
-    hostName: z.string().max(120).optional(),
-    doorsOpen: z.string().max(40).optional()
-  })
-);
+export const createEventSchema = z.preprocess(preprocessEventPayload, z.object(eventBaseFields));
 
 export const updateEventSchema = z.preprocess(
   preprocessEventPayload,
   z
-    .object({
-      eventCode: z.string().trim().min(2).max(40).optional(),
-      name: z.string().trim().min(2).max(150).optional(),
-      venue: z.string().trim().min(2).max(200).optional(),
-      category: z
-        .preprocess(
-          (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
-          z.enum(EVENT_CATEGORIES)
-        )
-        .optional(),
-      dateTime: z
-        .string()
-        .refine((val) => !Number.isNaN(new Date(val).getTime()), {
-          message: 'dateTime must be a valid ISO date/time'
-        })
-        .optional(),
-      ticketPrice: z.coerce.number().finite().min(0).optional(),
-      seatsAvailable: z.coerce
-        .number()
-        .int('Seats available must be a whole integer')
-        .min(0)
-        .optional(),
-      description: z.string().max(2000).optional(),
-      imageUrl: z.string().url().or(z.literal('')).optional(),
-      hostName: z.string().max(120).optional(),
-      doorsOpen: z.string().max(40).optional()
-    })
+    .object(eventBaseFields)
+    .partial()
     .refine((data) => Object.values(data).some((v) => v !== undefined), {
       message: 'At least one field must be provided for update'
     })
