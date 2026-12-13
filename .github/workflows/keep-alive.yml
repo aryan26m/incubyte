@@ -1,0 +1,22 @@
+name: Keep Backend Awake
+
+on:
+  schedule:
+    # Ping every 10 minutes to stay within Render's 15-minute inactivity timeout
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping-health:
+    name: Ping Backend Health Endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Wake / Keep-Alive Health Check
+        env:
+          HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL || 'https://incubyte-1-vb5x.onrender.com/api/health' }}
+        run: |
+          response=$(curl --silent --show-error --fail --retry 2 --retry-delay 10 --max-time 60 -w "\nHTTP_STATUS:%{http_code}" "$HEALTH_URL")
+          echo "$response"
