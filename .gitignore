@@ -27,6 +27,7 @@ backend/data/
 coverage/
 **/coverage/
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
 *.bundle
