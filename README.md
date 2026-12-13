@@ -140,6 +140,38 @@ See the full test & coverage summary in [docs/test-report.md](docs/test-report.m
 
 ---
 
+## Atomic Booking & Cancellation Flow
+
+```mermaid
+sequenceDiagram
+    participant User as React SPA
+    participant API as Express Controller + Service
+    participant DB as SQLite Transaction
+
+    User->>API: POST /api/events/:id/book { tickets: 2 }
+    API->>DB: BEGIN TRANSACTION
+    DB-->>API: Verify event exists & dateTime > now
+    API->>DB: UPDATE events SET seats_available = seats_available - 2 WHERE id = ? AND seats_available >= 2
+    alt Insufficient seats
+        DB-->>API: changes === 0 -> ROLLBACK (409 Conflict)
+    else Seats reserved
+        API->>DB: INSERT INTO bookings (total_price = ticketPrice * 2, status = 'confirmed')
+        DB-->>API: COMMIT -> 201 Created
+    end
+```
+
+---
+
+## Deploying Live (Vercel + Render)
+
+The repository includes [render.yaml](render.yaml) (Express API) and [frontend/vercel.json](frontend/vercel.json) (React SPA routing) plus a GitHub Actions pipeline in [.github/workflows/ci.yml](.github/workflows/ci.yml):
+
+1. **Deploy Backend on Render:** Create a new **Blueprint** or **Web Service** pointing to `backend/` (`npm install && npm run build` -> `npm start`). `seedDatabase` seeds demo accounts and upcoming events automatically on boot.
+2. **Deploy Frontend on Vercel:** Import the repository with root directory `frontend/`, build command `npm run build`, output directory `dist`, and environment variable `VITE_API_URL=https://<your-render-api>.onrender.com/api`.
+3. **Link CORS:** Set `CORS_ORIGIN=http://localhost:5173,https://<your-vercel-app>.vercel.app` on Render.
+
+---
+
 ## Screenshots
 
 ### Authentication & Quick Demo Access
