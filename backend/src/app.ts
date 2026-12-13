@@ -23,12 +23,21 @@ export interface AppOptions {
   corsOrigin?: string;
 }
 
+function resolveCorsOrigin(raw?: string): string | string[] {
+  if (!raw || raw.trim() === '*') return '*';
+  const origins = raw
+    .split(',')
+    .map((entry) => entry.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return origins.length === 1 ? origins[0] : origins;
+}
+
 export function createApp(options: AppOptions): Express {
   const app = express();
 
   app.use(
     cors({
-      origin: options.corsOrigin ?? '*',
+      origin: resolveCorsOrigin(options.corsOrigin),
       credentials: true
     })
   );
