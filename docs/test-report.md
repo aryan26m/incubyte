@@ -8,8 +8,8 @@ Generated from the final verified codebase (`backend` + `frontend`) and live end
 
 | Suite | Runner | Test Files | Tests Passed | Statement / Line Coverage | Branch Coverage | Function Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Backend API & Domain** | Vitest (`v2.1.9`) + Supertest | 7 | 31 / 31 | **94.55%** | 83.05% | 98.70% |
-| **Frontend React SPA** | Vitest (`v2.1.9`) + Testing Library | 6 | 11 / 11 | **70.47%** | 71.28% | 54.34% |
+| **Backend API & Domain** | Vitest (`v2.1.9`) + Supertest | 7 | 32 / 32 | **94.58%** | 83.46% | 98.70% |
+| **Frontend React SPA** | Vitest (`v2.1.9`) + Testing Library | 6 | 11 / 11 | **70.57%** | 71.49% | 54.73% |
 | **Live Browser E2E** | Headless Chrome + Express + SQLite | 1 | 7 Screens Verified | — | — | — |
 
 ---
@@ -18,14 +18,14 @@ Generated from the final verified codebase (`backend` + `frontend`) and live end
 
 All tests run against isolated disk-persisted SQLite files (not `:memory:`) created per test suite and cleaned up in `afterEach`.
 
-### Passed Test Files (7 / 7, 31 / 31 tests)
+### Passed Test Files (7 / 7, 32 / 32 tests)
 
 - `tests/unit/authService.test.ts` — 4 tests passed (registration, bcrypt password hashing, JWT claims, case-insensitive duplicate email conflict, login & invalid credential rejection)
 - `tests/unit/eventService.test.ts` — 6 tests passed (normalized unique `eventCode`, duplicate rejection, chronological upcoming filter excluding past events, multi-criteria search & range validation, update collision detection, delete & `NotFoundError`)
 - `tests/unit/bookingService.test.ts` — 6 tests passed (atomic booking & seat decrement, price snapshot isolation from future price edits, ticket whole-number & capacity guards, past-event rejection, admin seat addition, owner-only single-use pre-start cancellation)
 - `tests/unit/seed.test.ts` — 1 test passed (idempotent admin, demo user, and 8 upcoming events seeding)
 - `tests/integration/auth.api.test.ts` — 4 tests passed (`POST /api/auth/register` privilege-escalation guard, input validation & 409 conflict, `POST /api/auth/login`, `GET /api/auth/me` bearer JWT protection)
-- `tests/integration/events.api.test.ts` — 5 tests passed (401 unauthenticated protection across `/api/events*`, 403 admin-only enforcement on `POST`/`PUT`/`DELETE`, unique `eventCode` & past event filtering, `/api/events/search` filters, update & delete)
+- `tests/integration/events.api.test.ts` — 6 tests passed (401 unauthenticated protection across `/api/events*`, 403 admin-only enforcement on `POST`/`PUT`/`DELETE`, unique `eventCode` & past event filtering, `/api/events/search` filters, update & delete including cascade cleanup on booked events, custom categories & malformed JSON `400` handling)
 - `tests/integration/bookings.api.test.ts` — 5 tests passed (401 protection, `POST /api/events/:id/book` totalPrice & seat decrement, 400/409 validation & past event guards, `POST /api/events/:id/add-seats` admin-only check, `GET /api/bookings/me` isolation & `POST /api/bookings/:id/cancel` ownership + double-cancel rejection)
 
 ### Backend V8 Coverage Breakdown
@@ -34,15 +34,15 @@ All tests run against isolated disk-persisted SQLite files (not `:memory:`) crea
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   94.55 |    83.05 |    98.7 |   94.55 |
+All files          |   94.58 |    83.46 |    98.7 |   94.58 |
  src/app.ts        |   94.87 |      100 |     100 |   94.87 | 38,66
  src/controllers/* |     100 |     91.3 |     100 |     100 |
  src/db/*          |     100 |      100 |     100 |     100 |
  src/domain/*      |     100 |      100 |     100 |     100 |
- src/middleware/*  |   71.64 |     61.9 |     100 |   71.64 |
+ src/middleware/*  |   73.23 |    69.23 |     100 |   73.23 |
  src/repositories/*|   96.11 |    87.14 |     100 |   96.11 |
  src/routes/*      |     100 |      100 |     100 |     100 |
- src/services/*    |   94.98 |    82.95 |     100 |   94.98 |
+ src/services/*    |   95.01 |    83.14 |     100 |   95.01 |
  src/utils/http.ts |   84.61 |       60 |     100 |   84.61 | 20-21
  src/validators/*  |     100 |    69.23 |     100 |     100 |
 -------------------|---------|----------|---------|---------|-------------------

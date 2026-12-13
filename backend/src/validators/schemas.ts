@@ -22,7 +22,7 @@ export const loginSchema = z.object({
 
 const categoryField = z.preprocess(
   (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
-  z.enum(EVENT_CATEGORIES)
+  z.string().min(2, 'Category must be at least 2 characters').max(50)
 );
 
 const isoDateTimeField = z
@@ -82,7 +82,7 @@ export const searchEventsSchema = z.object({
   category: z
     .preprocess(
       (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
-      z.enum([...EVENT_CATEGORIES, 'all'])
+      z.string().min(1).max(50)
     )
     .optional(),
   startDate: z.string().trim().optional(),

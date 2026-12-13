@@ -1,12 +1,6 @@
 export type UserRole = 'user' | 'admin';
 
-export type EventCategory =
-  | 'concert'
-  | 'conference'
-  | 'sports'
-  | 'theatre'
-  | 'cinema'
-  | 'social';
+export type EventCategory = string;
 
 export interface User {
   id: string;

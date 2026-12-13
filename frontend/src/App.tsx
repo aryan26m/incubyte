@@ -26,6 +26,7 @@ function AuthenticatedApp() {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingBookings, setLoadingBookings] = useState(true);
+  const [eventsError, setEventsError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -40,6 +41,7 @@ function AuthenticatedApp() {
     async (params: EventSearchParams = lastSearch) => {
       if (!token) return;
       setLoadingEvents(true);
+      setEventsError(null);
       try {
         const hasSearch = Object.values(params).some(
           (val) => val !== undefined && val !== '' && val !== 'all'
@@ -52,6 +54,8 @@ function AuthenticatedApp() {
           const allRes = await apiClient.listUpcomingEvents(token, true);
           setAdminEvents(allRes.events);
         }
+      } catch (err) {
+        setEventsError(err instanceof Error ? err.message : 'Unable to load events');
       } finally {
         setLoadingEvents(false);
       }
@@ -148,6 +152,7 @@ function AuthenticatedApp() {
         <DiscoverDashboard
           events={events}
           loading={loadingEvents}
+          error={eventsError}
           exploreMode={activeTab === 'explore'}
           onSearch={handleSearch}
           onSelectEvent={setSelectedEvent}

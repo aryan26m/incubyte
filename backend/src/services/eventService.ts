@@ -43,7 +43,10 @@ export interface SearchEventsQuery {
   includePast?: boolean;
 }
 
-const DEFAULT_CATEGORY_IMAGES: Record<EventCategory, string> = {
+const FALLBACK_EVENT_IMAGE =
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80';
+
+const DEFAULT_CATEGORY_IMAGES: Record<string, string> = {
   concert:
     'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1200&q=80',
   conference:
@@ -84,7 +87,7 @@ export class EventService {
       description:
         dto.description?.trim() ||
         `Experience ${dto.name.trim()} live at ${dto.venue.trim()}. Doors open early for express ticket check-in.`,
-      imageUrl: dto.imageUrl?.trim() || DEFAULT_CATEGORY_IMAGES[dto.category],
+      imageUrl: dto.imageUrl?.trim() || DEFAULT_CATEGORY_IMAGES[dto.category] || FALLBACK_EVENT_IMAGE,
       hostName: dto.hostName?.trim() || 'Eventify Curated Host',
       doorsOpen: dto.doorsOpen?.trim() || this.deriveDoorsOpen(isoDate),
       createdAt: now,

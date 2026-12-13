@@ -22,6 +22,7 @@ import {
 interface DiscoverDashboardProps {
   events: EventItem[];
   loading: boolean;
+  error?: string | null;
   exploreMode?: boolean;
   onSearch: (params: EventSearchParams) => void;
   onSelectEvent: (event: EventItem) => void;
@@ -41,6 +42,7 @@ const CATEGORIES: Array<EventCategory | 'all'> = [
 export function DiscoverDashboard({
   events,
   loading,
+  error = null,
   exploreMode = false,
   onSearch,
   onSelectEvent,
@@ -272,6 +274,16 @@ export function DiscoverDashboard({
           })}
         </div>
       </section>
+
+      {/* Error alert for invalid filter range / network errors */}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
+        >
+          {error}
+        </div>
+      )}
 
       {/* Loading skeleton */}
       {loading && (

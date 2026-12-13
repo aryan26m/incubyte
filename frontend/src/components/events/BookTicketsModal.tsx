@@ -10,12 +10,22 @@ interface BookTicketsModalProps {
 }
 
 export function BookTicketsModal({ event, onConfirm, onClose }: BookTicketsModalProps) {
-  const [tickets, setTickets] = useState(1);
+  const [ticketInput, setTicketInput] = useState('1');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const bookable = isEventBookable(event);
+  const parsed = Math.floor(Number(ticketInput));
+  const tickets =
+    Number.isFinite(parsed) && parsed >= 1
+      ? Math.min(event.seatsAvailable, parsed)
+      : 1;
   const total = event.ticketPrice * tickets;
+
+  const setBoundedTickets = (count: number) => {
+    const next = Math.max(1, Math.min(event.seatsAvailable, count));
+    setTicketInput(String(next));
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -81,24 +91,44 @@ export function BookTicketsModal({ event, onConfirm, onClose }: BookTicketsModal
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label="Decrease tickets"
                 disabled={tickets <= 1 || !bookable}
-                onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
+                onClick={() => setBoundedTickets(tickets - 1)}
                 className="w-9 h-9 rounded-full bg-[#1D1B28] hover:bg-[#2A2738] disabled:opacity-40 text-white flex items-center justify-center cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
 
-              <span className="w-8 text-center text-lg font-extrabold text-white">{tickets}</span>
+              <input
+                aria-label="Number of tickets"
+                type="number"
+                min={1}
+                max={event.seatsAvailable}
+                disabled={!bookable}
+                value={ticketInput}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === '') {
+                    setTicketInput('');
+                    return;
+                  }
+                  const val = Math.floor(Number(raw));
+                  if (!Number.isNaN(val)) {
+                    setTicketInput(String(Math.min(event.seatsAvailable, Math.max(0, val))));
+                  }
+                }}
+                onBlur={() => setBoundedTickets(tickets)}
+                className="w-12 text-center bg-transparent text-lg font-extrabold text-white focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              />
 
               <button
                 type="button"
                 aria-label="Increase tickets"
                 disabled={tickets >= event.seatsAvailable || !bookable}
-                onClick={() => setTickets((prev) => Math.min(event.seatsAvailable, prev + 1))}
+                onClick={() => setBoundedTickets(tickets + 1)}
                 className="w-9 h-9 rounded-full bg-[#1D1B28] hover:bg-[#2A2738] disabled:opacity-40 text-white flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-4 h-4" />

@@ -17,13 +17,7 @@ export interface PublicUser {
   createdAt: string;
 }
 
-export type EventCategory =
-  | 'concert'
-  | 'conference'
-  | 'sports'
-  | 'theatre'
-  | 'cinema'
-  | 'social';
+export type EventCategory = string;
 
 export interface EventRecord {
   id: string;

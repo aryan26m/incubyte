@@ -22,6 +22,11 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+    res.status(400).json({ error: 'Invalid JSON request payload' });
+    return;
+  }
+
   // SQLite unique constraint safety net
   if (
     err instanceof Error &&
