@@ -44,6 +44,15 @@ export function isEventBookable(event: { dateTime: string; seatsAvailable: numbe
   return !isEventPast(event.dateTime) && !isEventSoldOut(event.seatsAvailable);
 }
 
+export function getBookActionLabel(
+  event: { dateTime: string; seatsAvailable: number },
+  availableLabel: string
+): string {
+  if (isEventSoldOut(event.seatsAvailable)) return 'Sold Out';
+  if (isEventPast(event.dateTime)) return 'Event Started';
+  return availableLabel;
+}
+
 export function formatCategoryLabel(category: EventCategory | 'all'): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }

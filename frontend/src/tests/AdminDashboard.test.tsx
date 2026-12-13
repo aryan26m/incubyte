@@ -52,4 +52,33 @@ describe('AdminDashboard', () => {
 
     expect(onAddSeats).toHaveBeenCalledWith('evt-1', 25);
   });
+
+  it('opens Create Event form and submits new event payload', async () => {
+    const user = userEvent.setup();
+    const onCreate = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <AdminDashboard
+        events={events}
+        onCreateEvent={onCreate}
+        onUpdateEvent={vi.fn()}
+        onDeleteEvent={vi.fn()}
+        onAddSeats={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /new event/i }));
+    await user.type(screen.getByLabelText(/event code/i), 'NEW-101');
+    await user.type(screen.getByLabelText(/event name/i), 'Electric Symphony');
+    await user.type(screen.getByLabelText(/venue/i), 'Royal Albert Hall');
+    await user.click(screen.getByRole('button', { name: /create event/i }));
+
+    expect(onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventCode: 'NEW-101',
+        name: 'Electric Symphony',
+        venue: 'Royal Albert Hall'
+      })
+    );
+  });
 });

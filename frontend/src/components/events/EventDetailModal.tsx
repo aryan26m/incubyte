@@ -5,8 +5,8 @@ import {
   formatCategoryLabel,
   formatCurrency,
   formatFullDateTime,
+  getBookActionLabel,
   isEventBookable,
-  isEventPast,
   isEventSoldOut
 } from '../../utils/formatters';
 
@@ -22,8 +22,8 @@ export function EventDetailModal({ event, onClose, onBuyTicket }: EventDetailMod
   const [showHostBio, setShowHostBio] = useState(false);
 
   const soldOut = isEventSoldOut(event.seatsAvailable);
-  const past = isEventPast(event.dateTime);
   const bookable = isEventBookable(event);
+  const buyLabel = getBookActionLabel(event, 'Buy Ticket');
 
   return (
     <div
@@ -193,7 +193,7 @@ export function EventDetailModal({ event, onClose, onBuyTicket }: EventDetailMod
                 : 'bg-[#262335] text-[#8E8B9E] cursor-not-allowed'
             }`}
           >
-            {soldOut ? 'Sold Out' : past ? 'Event Started' : 'Buy Ticket'}
+            {buyLabel}
           </button>
         </div>
       </div>

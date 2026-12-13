@@ -67,4 +67,31 @@ describe('DiscoverDashboard', () => {
     await user.click(screen.getByRole('button', { name: 'Concert' }));
     expect(onSearch).toHaveBeenCalledWith(expect.objectContaining({ category: 'concert' }));
   });
+
+  it('opens advanced filter panel and applies venue & price range filters', async () => {
+    const user = userEvent.setup();
+    const onSearch = vi.fn();
+
+    render(
+      <DiscoverDashboard
+        events={sampleEvents}
+        loading={false}
+        onSearch={onSearch}
+        onSelectEvent={vi.fn()}
+        onBookEvent={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /toggle advanced filters/i }));
+    await user.type(screen.getByPlaceholderText(/manchester, arena/i), 'Manchester');
+    await user.type(screen.getByPlaceholderText('500'), '350');
+    await user.click(screen.getByRole('button', { name: /apply filters/i }));
+
+    expect(onSearch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        venue: 'Manchester',
+        maxPrice: 350
+      })
+    );
+  });
 });

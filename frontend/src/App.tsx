@@ -22,6 +22,7 @@ function AuthenticatedApp() {
   const { user, token, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [adminEvents, setAdminEvents] = useState<EventItem[]>([]);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [loadingBookings, setLoadingBookings] = useState(true);
@@ -47,11 +48,15 @@ function AuthenticatedApp() {
           ? await apiClient.searchEvents(token, params)
           : await apiClient.listUpcomingEvents(token);
         setEvents(res.events);
+        if (user?.role === 'admin') {
+          const allRes = await apiClient.listUpcomingEvents(token, true);
+          setAdminEvents(allRes.events);
+        }
       } finally {
         setLoadingEvents(false);
       }
     },
-    [token, lastSearch]
+    [token, lastSearch, user?.role]
   );
 
   const fetchBookings = useCallback(async () => {
@@ -165,7 +170,7 @@ function AuthenticatedApp() {
       {activeTab === 'admin' &&
         (user.role === 'admin' ? (
           <AdminDashboard
-            events={events}
+            events={adminEvents}
             onCreateEvent={handleCreateEvent}
             onUpdateEvent={handleUpdateEvent}
             onDeleteEvent={handleDeleteEvent}
