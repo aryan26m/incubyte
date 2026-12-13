@@ -11,3 +11,13 @@ export function handleRoute(
     Promise.resolve(fn(req, res, next)).catch(next);
   };
 }
+
+/**
+ * Normalizes an Express route param to a single string (Express v5 types allow string[]).
+ */
+export function getRouteParam(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) {
+    return value[0] ?? '';
+  }
+  return value ?? '';
+}
