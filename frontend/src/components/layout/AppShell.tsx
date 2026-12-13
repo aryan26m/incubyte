@@ -42,24 +42,24 @@ export function AppShell({
   const confirmedBookings = bookings.filter((b) => b.status === 'confirmed');
 
   return (
-    <div className="min-h-screen ambient-backdrop pb-28">
+    <div className="min-h-screen ambient-backdrop pb-28 md:pb-12">
       {/* Top Bar matching Location + Notification Bell motif from reference photos */}
       <header className="sticky top-0 z-30 bg-[#0B0A0F]/80 backdrop-blur-xl border-b border-white/8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onTabChange('home')}
-            className="text-left group cursor-pointer"
+            className="text-left group cursor-pointer min-w-0"
           >
             <span className="block text-[11px] font-medium text-[#9895A6]">Location</span>
-            <span className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white group-hover:text-[#C8F560] transition">
-              <MapPin className="w-3.5 h-3.5 text-[#8A7BFF]" />
-              <span>4517 Washington Ave. Manchester</span>
+            <span className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white group-hover:text-[#C8F560] transition whitespace-nowrap truncate">
+              <MapPin className="w-3.5 h-3.5 text-[#8A7BFF] shrink-0" />
+              <span className="truncate">4517 Washington Ave. Manchester</span>
             </span>
           </button>
 
           {/* Desktop Inline Tabs */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-[#15141D] border border-white/8 rounded-full p-1">
+          <nav className="hidden md:flex items-center gap-1 bg-[#15141D] border border-white/8 rounded-full p-1 shrink-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -68,13 +68,13 @@ export function AppShell({
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
                     active
                       ? 'bg-[#C8F560] text-[#0B0A0F]'
                       : 'text-[#9895A6] hover:text-white'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -82,12 +82,12 @@ export function AppShell({
           </nav>
 
           {/* Right User + Notification Bell */}
-          <div className="relative flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#15141D] border border-white/8">
+          <div className="relative flex items-center gap-2 shrink-0">
+            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#15141D] border border-white/8 whitespace-nowrap">
               {user.role === 'admin' && (
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C8F560]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C8F560] shrink-0" />
               )}
-              <span className="text-xs font-semibold text-white">{user.name}</span>
+              <span className="text-xs font-semibold text-white max-w-[140px] truncate">{user.name}</span>
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#6D5DF6]/25 text-[#BEB5FF]">
                 {user.role}
               </span>
@@ -143,8 +143,8 @@ export function AppShell({
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">{children}</main>
 
-      {/* Signature 5-Icon Floating Pill Bottom Navigation Dock (from reference photos) */}
-      <div className="fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
+      {/* Signature 5-Icon Floating Pill Bottom Navigation Dock on mobile/tablet */}
+      <div className="md:hidden fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4">
         <nav
           aria-label="Primary navigation"
           className="pointer-events-auto flex items-center gap-2 px-2.5 py-2 rounded-full bg-[#1A1824]/95 backdrop-blur-xl border border-white/12 shadow-[0_20px_50px_rgba(0,0,0,0.75)]"

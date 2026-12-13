@@ -69,7 +69,13 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
     year: 'numeric'
   });
 
-  const timelineHours = [9, 11, 13, 15, 18, 20, 22];
+  const timelineHours = useMemo(() => {
+    const baseHours = new Set([9, 11, 13, 15, 18, 20, 22]);
+    for (const evt of dayEvents) {
+      baseHours.add(new Date(evt.dateTime).getHours());
+    }
+    return Array.from(baseHours).sort((a, b) => a - b);
+  }, [dayEvents]);
 
   return (
     <div className="space-y-6">
@@ -182,20 +188,12 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
         ) : (
           <div className="rounded-3xl bg-[#15141D] border border-white/8 p-4 sm:p-5 space-y-4">
             {timelineHours.map((hour) => {
-              const slotEvents = dayEvents.filter((evt) => {
-                const h = new Date(evt.dateTime).getHours();
-                return Math.abs(h - hour) <= 1 && (hour === 9 || h >= hour - 1);
-              });
+              const uniqueSlotEvents = dayEvents.filter(
+                (evt) => new Date(evt.dateTime).getHours() === hour
+              );
 
-              const uniqueSlotEvents = slotEvents.filter((evt) => {
-                const h = new Date(evt.dateTime).getHours();
-                const closest = timelineHours.reduce((best, cand) =>
-                  Math.abs(h - cand) < Math.abs(h - best) ? cand : best
-                );
-                return closest === hour;
-              });
-
-              const label = `${hour > 12 ? String(hour - 12).padStart(2, '0') : String(hour).padStart(2, '0')}:00 ${
+              const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+              const label = `${String(displayHour).padStart(2, '0')}:00 ${
                 hour >= 12 ? 'pm' : 'am'
               }`;
 

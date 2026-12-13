@@ -453,11 +453,13 @@ export function DiscoverDashboard({
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#6D5DF6]/20 text-[#A99EFF]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#6D5DF6]/20 text-[#A99EFF] whitespace-nowrap shrink-0">
                         {formatCategoryLabel(event.category)}
                       </span>
-                      <span className="text-[11px] text-[#7D7A8D] font-mono">{event.eventCode}</span>
+                      <span className="text-[11px] text-[#7D7A8D] font-mono whitespace-nowrap truncate">
+                        {event.eventCode}
+                      </span>
                     </div>
                     <h3 className="font-bold text-white text-sm sm:text-base truncate group-hover:text-[#C8F560] transition">
                       {event.name}
