@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
   Calendar,
   Edit3,
   MapPin,
@@ -10,13 +12,20 @@ import {
   Trash2,
   X
 } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import type { EventCategory, EventFormValues, EventItem } from '../../types';
+import { CategoryIcon } from '../../utils/categoryIcons';
+import { toFriendlyErrorMessage } from '../../utils/errors';
 import {
   formatCategoryLabel,
   formatCurrency,
+  formatEventDisplayTitle,
   formatFullDateTime,
+  isEventSoldOut,
+  isLowSeats,
   toLocalDateTimeInput
 } from '../../utils/formatters';
+import { AnimatedNumber, Badge, Button, Card, LazyImage, Modal } from '../ui';
 
 interface AdminDashboardProps {
   events: EventItem[];
@@ -63,6 +72,7 @@ export function AdminDashboard({
   const [seatsToAdd, setSeatsToAdd] = useState('25');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const prefersReduced = usePrefersReducedMotion();
 
   const openCreateForm = () => {
     setEditingId(null);
@@ -109,7 +119,7 @@ export function AdminDashboard({
       }
       setFormOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save event');
+      setError(toFriendlyErrorMessage(err, 'Unable to save event.'));
     } finally {
       setSubmitting(false);
     }
@@ -124,7 +134,7 @@ export function AdminDashboard({
       await onAddSeats(seatModalEvent.id, Number(seatsToAdd));
       setSeatModalEvent(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to add seats');
+      setError(toFriendlyErrorMessage(err, 'Unable to add seats.'));
     } finally {
       setSubmitting(false);
     }
@@ -135,7 +145,7 @@ export function AdminDashboard({
     try {
       await onDeleteEvent(event.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to delete event');
+      setError(toFriendlyErrorMessage(err, 'Unable to delete event.'));
     }
   };
 
@@ -146,138 +156,168 @@ export function AdminDashboard({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#6D5DF6]/20 border border-[#6D5DF6]/40 text-[#A99EFF] flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-2xl bg-[#7c6bff]/20 border border-[#7c6bff]/40 text-[#b6abff] flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-2xl font-extrabold text-white">Admin Event Studio</h2>
-            <p className="text-xs text-[#9895A6]">
+            <h2 className="text-2xl font-extrabold text-[#f7f7fb] tracking-tight">
+              Admin Event Studio
+            </h2>
+            <p className="text-xs text-[#938ea8]">
               Create, update, delete events and allocate seat capacity
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="px-5 py-3 rounded-full bg-[#C8F560] hover:bg-[#D5FA7C] text-[#0B0A0F] text-xs font-extrabold flex items-center gap-2 transition shadow-[0_8px_24px_rgba(200,245,96,0.22)] cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
+        <Button type="button" variant="primary" onClick={openCreateForm}>
+          <Plus className="w-4 h-4" aria-hidden="true" />
           <span>New Event</span>
-        </button>
+        </Button>
       </div>
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-3xl bg-[#15141D] border border-white/8 p-4">
-          <p className="text-xs text-[#9895A6]">Total Events</p>
-          <p className="text-2xl font-extrabold text-white mt-1">{events.length}</p>
-        </div>
-        <div className="rounded-3xl bg-[#15141D] border border-white/8 p-4">
-          <p className="text-xs text-[#9895A6]">Open Seats Pool</p>
-          <p className="text-2xl font-extrabold text-[#C8F560] mt-1">{totalOpenSeats}</p>
-        </div>
-        <div className="rounded-3xl bg-[#15141D] border border-white/8 p-4">
-          <p className="text-xs text-[#9895A6]">Sold Out Events</p>
-          <p className="text-2xl font-extrabold text-[#A99EFF] mt-1">{soldOutCount}</p>
-        </div>
+        <Card className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[#938ea8]">Total Events</p>
+          <p className="text-2xl font-extrabold text-white mt-1">
+            <AnimatedNumber value={events.length} animateOnMount />
+          </p>
+        </Card>
+        <Card className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[#938ea8]">Open Seats Pool</p>
+          <p className="text-2xl font-extrabold text-[#c8f560] mt-1">
+            <AnimatedNumber value={totalOpenSeats} animateOnMount />
+          </p>
+        </Card>
+        <Card className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-[#938ea8]">Sold Out Events</p>
+          <p className="text-2xl font-extrabold text-[#b6abff] mt-1">
+            <AnimatedNumber value={soldOutCount} animateOnMount />
+          </p>
+        </Card>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-2xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
+          className="rounded-2xl bg-rose-500/12 border border-rose-500/35 px-4 py-3 text-sm text-rose-200 flex items-center gap-2"
         >
-          {error}
+          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       )}
 
       {/* Event Management List */}
       <div className="space-y-3">
-        {events.map((event) => (
-          <div
-            key={event.id}
-            className="rounded-3xl bg-[#15141D] border border-white/8 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div className="flex items-center gap-4 min-w-0">
-              <img
-                src={event.imageUrl}
-                alt={event.name}
-                className="w-16 h-16 rounded-2xl object-cover shrink-0"
-              />
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#1D1B28] text-[10px] font-mono text-[#C8F560]">
-                    {event.eventCode}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#6D5DF6]/20 text-[10px] font-semibold text-[#BEB5FF]">
-                    {formatCategoryLabel(event.category)}
-                  </span>
-                  <span className="text-xs font-bold text-white">
-                    {formatCurrency(event.ticketPrice)}
-                  </span>
-                </div>
-                <h3 className="font-bold text-white truncate">{event.name}</h3>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#9895A6]">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#8A7BFF]" />
-                    {event.venue}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#C8F560]" />
-                    {formatFullDateTime(event.dateTime)}
-                  </span>
-                  <span className="flex items-center gap-1 text-white/90 font-semibold">
-                    <Ticket className="w-3.5 h-3.5 text-[#C8F560]" />
-                    {event.seatsAvailable} / {event.totalSeats} seats
-                  </span>
+        {events.map((event, idx) => {
+          const soldOut = isEventSoldOut(event.seatsAvailable);
+          const lowSeats = isLowSeats(event.seatsAvailable);
+          const displayTitle = formatEventDisplayTitle(event.name, soldOut);
+
+          return (
+            <motion.div
+              key={event.id}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(idx, 8) * 0.04 }}
+              className="rounded-3xl glass-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-white/18 transition-colors"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <LazyImage
+                  src={event.imageUrl}
+                  alt={displayTitle}
+                  containerClassName="w-20 h-16 !aspect-auto rounded-2xl shrink-0"
+                  imgClassName={soldOut ? 'grayscale opacity-70' : ''}
+                />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#1e1c2a] text-[10px] font-mono text-[#c8f560]">
+                      {event.eventCode}
+                    </span>
+                    <Badge variant="violet" className="py-0.5 text-[10px]">
+                      <CategoryIcon category={event.category} className="w-3 h-3" />
+                      <span>{formatCategoryLabel(event.category)}</span>
+                    </Badge>
+                    <span className="text-xs font-bold text-white">
+                      {formatCurrency(event.ticketPrice)}
+                    </span>
+                    {soldOut && (
+                      <Badge variant="danger" className="py-0.5 text-[10px]">
+                        Sold Out
+                      </Badge>
+                    )}
+                    {lowSeats && (
+                      <Badge variant="warning" pulse className="py-0.5 text-[10px]">
+                        Only {event.seatsAvailable} left
+                      </Badge>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-white truncate">{displayTitle}</h3>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#aba7bd]">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#a99eff]" aria-hidden="true" />
+                      {event.venue}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#c8f560]" aria-hidden="true" />
+                      {formatFullDateTime(event.dateTime)}
+                    </span>
+                    <span className="flex items-center gap-1 text-white/90 font-semibold">
+                      <Ticket className="w-3.5 h-3.5 text-[#c8f560]" aria-hidden="true" />
+                      {event.seatsAvailable} / {event.totalSeats} seats
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setSeatModalEvent(event);
-                  setSeatsToAdd('25');
-                  setError(null);
-                }}
-                className="px-3.5 py-2 rounded-full bg-[#C8F560]/15 hover:bg-[#C8F560]/25 border border-[#C8F560]/30 text-xs font-bold text-[#C8F560] flex items-center gap-1.5 cursor-pointer"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>+ Add Seats</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openEditForm(event)}
-                className="px-3.5 py-2 rounded-full bg-[#1D1B28] hover:bg-[#2A2738] border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
-              >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>Edit</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(event)}
-                className="px-3.5 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 flex items-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete</span>
-              </button>
-            </div>
-          </div>
-        ))}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setSeatModalEvent(event);
+                    setSeatsToAdd('25');
+                    setError(null);
+                  }}
+                  className="!bg-[#c8f560]/15 hover:!bg-[#c8f560]/25 !border-[#c8f560]/30 !text-[#c8f560] font-bold"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>+ Add Seats</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openEditForm(event)}
+                >
+                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Edit</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={() => handleDelete(event)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Delete</span>
+                </Button>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Create / Edit Event Modal */}
-      {formOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingId ? 'Edit Event' : 'Create Event'}
-        >
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#15141D] border border-white/10 p-6 space-y-5 shadow-2xl">
+      <AnimatePresence>
+        {formOpen && (
+          <Modal
+            ariaLabel={editingId ? 'Edit Event' : 'Create Event'}
+            onClose={() => setFormOpen(false)}
+            maxWidthClass="sm:max-w-xl"
+            className="p-6 space-y-5 overflow-y-auto"
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-extrabold text-white">
                 {editingId ? 'Update Event' : 'Create New Event'}
@@ -286,21 +326,21 @@ export function AdminDashboard({
                 type="button"
                 aria-label="Close event form"
                 onClick={() => setFormOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#1D1B28] text-[#9895A6] hover:text-white flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#1e1c2a] text-[#aba7bd] hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             {error && (
-              <div className="rounded-2xl bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-xs text-rose-300">
+              <div className="rounded-2xl bg-rose-500/12 border border-rose-500/35 px-4 py-2.5 text-xs text-rose-200">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSaveEvent} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="evt-code" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-code" className="block text-xs text-[#aba7bd] mb-1">
                   Event Code
                 </label>
                 <input
@@ -309,22 +349,22 @@ export function AdminDashboard({
                   value={form.eventCode}
                   onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
                   placeholder="CONC-2026-99"
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div>
-                <label htmlFor="evt-category" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-category" className="block text-xs text-[#aba7bd] mb-1">
                   Category
                 </label>
                 <select
                   id="evt-category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value as EventCategory })}
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 >
                   {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
+                    <option key={c} value={c} className="bg-[#14131c]">
                       {formatCategoryLabel(c)}
                     </option>
                   ))}
@@ -332,7 +372,7 @@ export function AdminDashboard({
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="evt-name" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-name" className="block text-xs text-[#aba7bd] mb-1">
                   Event Name
                 </label>
                 <input
@@ -341,12 +381,12 @@ export function AdminDashboard({
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Midnight Synthwave Live"
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="evt-venue" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-venue" className="block text-xs text-[#aba7bd] mb-1">
                   Venue
                 </label>
                 <input
@@ -355,12 +395,12 @@ export function AdminDashboard({
                   value={form.venue}
                   onChange={(e) => setForm({ ...form, venue: e.target.value })}
                   placeholder="4517 Washington Ave. Manchester"
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div>
-                <label htmlFor="evt-datetime" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-datetime" className="block text-xs text-[#aba7bd] mb-1">
                   Date &amp; Time
                 </label>
                 <input
@@ -369,12 +409,12 @@ export function AdminDashboard({
                   required
                   value={form.dateTime}
                   onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div>
-                <label htmlFor="evt-price" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-price" className="block text-xs text-[#aba7bd] mb-1">
                   Ticket Price ($)
                 </label>
                 <input
@@ -385,12 +425,12 @@ export function AdminDashboard({
                   required
                   value={form.ticketPrice}
                   onChange={(e) => setForm({ ...form, ticketPrice: Number(e.target.value) })}
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div>
-                <label htmlFor="evt-seats" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-seats" className="block text-xs text-[#aba7bd] mb-1">
                   Seats Available
                 </label>
                 <input
@@ -401,12 +441,12 @@ export function AdminDashboard({
                   required
                   value={form.seatsAvailable}
                   onChange={(e) => setForm({ ...form, seatsAvailable: Number(e.target.value) })}
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div>
-                <label htmlFor="evt-host" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-host" className="block text-xs text-[#aba7bd] mb-1">
                   Event Host
                 </label>
                 <input
@@ -414,12 +454,12 @@ export function AdminDashboard({
                   value={form.hostName ?? ''}
                   onChange={(e) => setForm({ ...form, hostName: e.target.value })}
                   placeholder="Andrew Ainsley"
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="evt-image" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-image" className="block text-xs text-[#aba7bd] mb-1">
                   Cover Image URL (optional)
                 </label>
                 <input
@@ -428,12 +468,12 @@ export function AdminDashboard({
                   value={form.imageUrl ?? ''}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="evt-desc" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="evt-desc" className="block text-xs text-[#aba7bd] mb-1">
                   Description
                 </label>
                 <textarea
@@ -442,58 +482,51 @@ export function AdminDashboard({
                   value={form.description ?? ''}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Describe the live experience..."
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
 
               <div className="sm:col-span-2 flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setFormOpen(false)}
-                  className="px-5 py-2.5 rounded-full bg-[#1D1B28] text-xs font-semibold text-[#9895A6] hover:text-white cursor-pointer"
-                >
+                <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-6 py-2.5 rounded-full bg-[#C8F560] hover:bg-[#D5FA7C] text-[#0B0A0F] text-xs font-extrabold cursor-pointer"
-                >
+                </Button>
+                <Button type="submit" variant="primary" loading={submitting}>
                   {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Create Event'}
-                </button>
+                </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </Modal>
+        )}
+      </AnimatePresence>
 
       {/* Add Seats Modal */}
-      {seatModalEvent && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add seats"
-        >
-          <div className="w-full max-w-sm rounded-3xl bg-[#15141D] border border-white/10 p-6 space-y-4">
+      <AnimatePresence>
+        {seatModalEvent && (
+          <Modal
+            ariaLabel="Add seats"
+            onClose={() => setSeatModalEvent(null)}
+            maxWidthClass="sm:max-w-sm"
+            className="p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-extrabold text-white">Add Seats</h3>
               <button
                 type="button"
                 aria-label="Close add seats modal"
                 onClick={() => setSeatModalEvent(null)}
-                className="w-8 h-8 rounded-full bg-[#1D1B28] text-[#9895A6] hover:text-white flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[#1e1c2a] text-[#aba7bd] hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-xs text-[#9895A6]">
-              Adding capacity to <span className="text-white font-semibold">{seatModalEvent.name}</span>{' '}
-              (currently {seatModalEvent.seatsAvailable} seats left).
+            <p className="text-xs text-[#aba7bd]">
+              Adding capacity to{' '}
+              <span className="text-white font-semibold">{seatModalEvent.name}</span> (currently{' '}
+              {seatModalEvent.seatsAvailable} seats left).
             </p>
             <form onSubmit={handleApplySeats} className="space-y-4">
               <div>
-                <label htmlFor="seats-to-add" className="block text-xs text-[#9895A6] mb-1">
+                <label htmlFor="seats-to-add" className="block text-xs text-[#aba7bd] mb-1">
                   Seats to Add
                 </label>
                 <input
@@ -504,20 +537,16 @@ export function AdminDashboard({
                   required
                   value={seatsToAdd}
                   onChange={(e) => setSeatsToAdd(e.target.value)}
-                  className="w-full rounded-2xl bg-[#0B0A0F] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#C8F560]"
+                  className="w-full rounded-2xl bg-[#0a0a0f]/90 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#c8f560]"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 rounded-full bg-[#C8F560] hover:bg-[#D5FA7C] text-[#0B0A0F] text-xs font-extrabold cursor-pointer"
-              >
+              <Button type="submit" variant="primary" loading={submitting} className="w-full">
                 {submitting ? 'Applying...' : 'Apply Seats'}
-              </button>
+              </Button>
             </form>
-          </div>
-        </div>
-      )}
+          </Modal>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

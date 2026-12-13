@@ -40,6 +40,10 @@ export function isEventSoldOut(seatsAvailable: number): boolean {
   return seatsAvailable <= 0;
 }
 
+export function isLowSeats(seatsAvailable: number): boolean {
+  return seatsAvailable > 0 && seatsAvailable < 50;
+}
+
 export function isEventBookable(event: { dateTime: string; seatsAvailable: number }): boolean {
   return !isEventPast(event.dateTime) && !isEventSoldOut(event.seatsAvailable);
 }
@@ -55,6 +59,16 @@ export function getBookActionLabel(
 
 export function formatCategoryLabel(category: EventCategory | 'all'): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
+/**
+ * Strips redundant "(Sold Out)" suffixes from event titles in display views
+ * when the UI status badge/ribbon already indicates sold-out status.
+ * Does not mutate underlying event data.
+ */
+export function formatEventDisplayTitle(name: string, hideSoldOutTag = true): string {
+  if (!hideSoldOutTag) return name;
+  return name.replace(/\s*\(sold\s*out\)\s*$/i, '').trim() || name;
 }
 
 export function toLocalDateTimeInput(iso?: string): string {

@@ -1,0 +1,80 @@
+:root {
+  color-scheme: dark;
+
+  /* Background & Surface Hierarchy */
+  --bg-void: #0a0a0f;
+  --bg-surface: #14131c;
+  --bg-surface-hover: #1b1925;
+  --bg-elevated: #1e1c2a;
+  --bg-glass: rgba(20, 19, 28, 0.72);
+  --bg-glass-strong: rgba(14, 13, 21, 0.88);
+
+  /* Brand & Accent Palette */
+  --accent-lime: #c8f560;
+  --accent-lime-hover: #d8fb82;
+  --accent-lime-dim: rgba(200, 245, 96, 0.14);
+  --accent-lime-glow: rgba(200, 245, 96, 0.28);
+
+  --accent-purple: #7c6bff;
+  --accent-purple-soft: #a99eff;
+  --accent-purple-dim: rgba(124, 107, 255, 0.2);
+  --accent-purple-glow: rgba(124, 107, 255, 0.28);
+
+  /* Typography Colors (WCAG AA contrast >= 4.5:1 against dark surfaces) */
+  --text-primary: #f7f7fb;
+  --text-secondary: #aba7bd;
+  --text-muted: #938ea8;
+  --text-on-lime: #0a0a0f;
+
+  /* Semantic Status Colors */
+  --color-success: #c8f560;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
+  --color-danger-bg: rgba(244, 63, 94, 0.12);
+  --color-danger-border: rgba(244, 63, 94, 0.34);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.14);
+  --border-lime: rgba(200, 245, 96, 0.45);
+  --border-purple: rgba(124, 107, 255, 0.45);
+
+  /* Radii */
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* 8px Spacing Rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Elevation & Glows */
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 32px 96px rgba(0, 0, 0, 0.85);
+  --shadow-lime: 0 10px 30px rgba(200, 245, 96, 0.24);
+  --focus-ring: 0 0 0 2px #0a0a0f, 0 0 0 4px #c8f560;
+
+  /* Typography Scale */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.5rem;
+
+  /* Motion Durations */
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 420ms;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}

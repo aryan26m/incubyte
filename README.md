@@ -33,7 +33,7 @@ A full-stack Event Ticket Booking System built using **Test-Driven Development (
 The codebase follows SOLID principles and clean separation of concerns:
 
 ```text
-a:\incubyte
+incubyte/
 ├── backend/
 │   ├── src/
 │   │   ├── config/env.ts                # Environment config loader
@@ -169,9 +169,9 @@ sequenceDiagram
 
 The repository includes [render.yaml](render.yaml) (Express API) and [frontend/vercel.json](frontend/vercel.json) (React SPA routing) plus a GitHub Actions pipeline in [.github/workflows/ci.yml](.github/workflows/ci.yml):
 
-1. **Deploy Backend on Render:** Create a new **Blueprint** or **Web Service** pointing to `backend/` (`npm install && npm run build` -> `npm start`). `seedDatabase` seeds demo accounts and upcoming events automatically on boot.
-2. **Deploy Frontend on Vercel:** Import the repository with root directory `frontend/`, build command `npm run build`, output directory `dist`, and environment variable `VITE_API_URL=https://<your-render-api>.onrender.com/api`.
-3. **Link CORS:** Set `CORS_ORIGIN=http://localhost:5173,https://<your-vercel-app>.vercel.app` on Render.
+1. **Deploy Backend on Render:** Create a new **Blueprint** or **Web Service** pointing to `backend/` (`npm install --include=dev && npm run build` -> `npm start`). `seedDatabase` seeds demo accounts and upcoming events automatically on boot.
+2. **Deploy Frontend on Vercel:** Import the repository with root directory `frontend/`, build command `npm run build`, output directory `dist`, and environment variable `VITE_API_URL=https://incubyte-1-vb5x.onrender.com/api`.
+3. **Link CORS:** Set `CORS_ORIGIN=http://localhost:5173,https://incubyte-ruby.vercel.app` on Render.
 
 ---
 
@@ -199,16 +199,15 @@ The repository includes [render.yaml](render.yaml) (Express API) and [frontend/v
 ## My AI Usage
 
 ### AI Tools Used
-- **Google Antigravity (Gemini)**: Used as an AI engineering pair programmer throughout the full-stack development lifecycle inside the IDE workspace.
+- **Google Gemini:** Used as a coding assistant during development.
 
 ### How I Used AI
-1. **Architecture & API Planning**: Brainstormed the layered Express + Repository + SQLite transaction design (`IUserRepository`, `IEventRepository`, `IBookingRepository`) so domain logic remains decoupled from SQLite persistence and adheres to SOLID principles.
-2. **Strict TDD Test Generation (Red -> Green -> Refactor)**: Used AI to scaffold failing unit and Supertest integration test suites (`authService.test.ts`, `eventService.test.ts`, `bookingService.test.ts`, and API integration specs) before writing implementation code, ensuring every edge case (case-insensitive `eventCode` uniqueness, whole-number ticket validation, booking price snapshots, past-event guards, and double-cancellation prevention) was verified first.
-3. **UI/UX Translation**: Translated the dark obsidian/lime/violet visual reference screenshots into responsive React + Tailwind CSS components (`DiscoverDashboard`, `EventDetailModal`, `CalendarTimeline`, `MyBookingsPage`, and `AdminDashboard`) and React Testing Library component specs.
-4. **Debugging & Live Verification**: Resolved a Windows native addon build failure with `better-sqlite3` v11 on Node 24 by upgrading to v13.2.0 prebuilt binaries, fixed an Express v5 `req.params` typing mismatch (`string | string[]`), and drove a headless Chrome CDP script to capture live screenshots — catching and fixing a mobile badge line-wrap, a desktop floating-dock overlap, and a `CalendarTimeline` hour-bucketing bug where early-morning events (`01:00 AM`) were omitted.
+- **API & Boilerplate:** Used Gemini to draft initial Express route boilerplate, Zod schemas, and TypeScript interfaces, then reviewed and refined validation and business rules.
+- **Test Cases:** Drafted initial Vitest unit and integration test skeletons, then expanded edge-case coverage for seat concurrency, past-event guards, and ownership checks.
+- **UI & Debugging:** Assisted with Tailwind layout adjustments and troubleshooting Node 24 `better-sqlite3` compatibility and Vercel/Render CORS configuration.
 
 ### Reflection on AI Impact
-Using AI under strict TDD guardrails dramatically accelerated boilerplate creation and test authoring without sacrificing code quality. The key lesson was **never blindly trusting generated code or assuming UI layouts work without live inspection**: explicitly enforcing the Red-Green-Refactor commit cadence caught subtle invariants early (such as atomic SQLite transactions to prevent seat overselling and disallowing self-assigned `admin` roles on public signup), and inspecting real browser screenshots caught visual and scheduling bugs that unit tests alone missed.
+Using AI saved time on repetitive CRUD boilerplate, schemas, and test setup, allowing me to spend more focus on transaction safety, authorization boundaries, and end-to-end verification.
 
 ---
 

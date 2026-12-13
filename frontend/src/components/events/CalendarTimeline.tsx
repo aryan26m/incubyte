@@ -1,7 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import type { EventItem } from '../../types';
-import { formatCurrency, formatTimeOnly } from '../../utils/formatters';
+import { CategoryIcon } from '../../utils/categoryIcons';
+import {
+  formatCategoryLabel,
+  formatCurrency,
+  formatEventDisplayTitle,
+  formatTimeOnly,
+  isEventSoldOut
+} from '../../utils/formatters';
+import { Badge, Button, Card, LazyImage } from '../ui';
 
 interface CalendarTimelineProps {
   events: EventItem[];
@@ -16,6 +26,8 @@ function dayKey(date: Date): string {
 }
 
 export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProps) {
+  const prefersReduced = usePrefersReducedMotion();
+
   const initialDate = useMemo(() => {
     if (events.length > 0) {
       return new Date(events[0].dateTime);
@@ -79,32 +91,41 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
 
   return (
     <div className="space-y-6">
-      {/* Month & 7-Day Strip (Screen 3 exact layout) */}
-      <div className="rounded-3xl bg-[#15141D] border border-white/10 p-5 space-y-5">
+      {/* Month & 7-Day Selector */}
+      <Card elevated className="p-5 space-y-5">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl font-extrabold text-white">{monthLabel}</h2>
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#938ea8]">
+              Live Schedule
+            </span>
+            <h2 className="text-xl font-extrabold text-white">{monthLabel}</h2>
+          </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               aria-label="Previous week"
               onClick={() => shiftWeek(-7)}
-              className="w-8 h-8 rounded-full bg-[#1D1B28] hover:bg-[#292638] text-white flex items-center justify-center cursor-pointer"
+              className="!w-9 !h-9"
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </Button>
+            <Button
               type="button"
+              variant="secondary"
+              size="icon"
               aria-label="Next week"
               onClick={() => shiftWeek(7)}
-              className="w-8 h-8 rounded-full bg-[#1D1B28] hover:bg-[#292638] text-white flex items-center justify-center cursor-pointer"
+              className="!w-9 !h-9"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </Button>
           </div>
         </div>
 
-        {/* 7-day selector */}
-        <div className="grid grid-cols-7 gap-2 text-center">
+        {/* 7-day strip */}
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
           {weekDays.map((date) => {
             const key = dayKey(date);
             const active = selectedDay === key;
@@ -115,22 +136,28 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
               <button
                 key={key}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedDay(key)}
                 className="flex flex-col items-center gap-1.5 py-2 rounded-2xl hover:bg-white/5 transition cursor-pointer"
               >
-                <span className="text-[11px] font-medium text-[#9895A6]">{weekday}</span>
+                <span className="text-[11px] font-medium text-[#938ea8]">{weekday}</span>
                 <span
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition ${
-                    active
-                      ? 'bg-[#C8F560] text-[#0B0A0F] shadow-[0_0_20px_rgba(200,245,96,0.35)]'
-                      : 'text-white'
+                  className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
+                    active ? 'text-[#0a0a0f]' : 'text-white'
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="calendar-day-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-[#c8f560] shadow-[0_0_20px_rgba(200,245,96,0.35)] -z-10"
+                    />
+                  )}
                   {date.getDate()}
                 </span>
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    hasEvents ? 'bg-[#C8F560]' : 'bg-transparent'
+                  className={`w-1.5 h-1.5 rounded-full transition ${
+                    hasEvents ? 'bg-[#c8f560]' : 'bg-transparent'
                   }`}
                 />
               </button>
@@ -138,10 +165,12 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
           })}
         </div>
 
-        {/* Quick Jump Dates with Scheduled Events */}
+        {/* Quick Jump Dates */}
         {events.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/8">
-            <span className="text-[11px] text-[#9895A6] shrink-0">Scheduled dates:</span>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-white/8">
+            <span className="text-[11px] font-medium text-[#938ea8] shrink-0">
+              Scheduled dates:
+            </span>
             {Array.from(eventCountByDay.entries()).map(([k, list]) => (
               <button
                 key={k}
@@ -149,8 +178,8 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
                 onClick={() => jumpToEventDay(list[0].dateTime)}
                 className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${
                   selectedDay === k
-                    ? 'bg-[#6D5DF6] text-white'
-                    : 'bg-[#1D1B28] text-[#9895A6] hover:text-white'
+                    ? 'bg-[#7c6bff] text-white shadow-[0_4px_16px_rgba(124,107,255,0.35)]'
+                    : 'bg-[#1c1a27] text-[#aba7bd] hover:text-white border border-white/8'
                 }`}
               >
                 {new Date(list[0].dateTime).toLocaleDateString('en-US', {
@@ -162,13 +191,13 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
-      {/* Upcoming Events Hourly Timeline */}
+      {/* Hourly Timeline */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">Upcoming events</h3>
-          <span className="text-xs text-[#9895A6]">
+          <span className="text-xs text-[#938ea8]">
             {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'} on{' '}
             {new Date(`${selectedDay}T12:00:00`).toLocaleDateString('en-US', {
               month: 'short',
@@ -177,73 +206,122 @@ export function CalendarTimeline({ events, onSelectEvent }: CalendarTimelineProp
           </span>
         </div>
 
-        {dayEvents.length === 0 ? (
-          <div className="rounded-3xl bg-[#15141D] border border-white/8 p-8 text-center space-y-2">
-            <CalendarIcon className="w-7 h-7 text-[#8A7BFF] mx-auto" />
-            <p className="text-sm font-semibold text-white">No events scheduled for this day</p>
-            <p className="text-xs text-[#9895A6]">
-              Pick one of the highlighted dates above to inspect the live schedule.
-            </p>
-          </div>
-        ) : (
-          <div className="rounded-3xl bg-[#15141D] border border-white/8 p-4 sm:p-5 space-y-4">
-            {timelineHours.map((hour) => {
-              const uniqueSlotEvents = dayEvents.filter(
-                (evt) => new Date(evt.dateTime).getHours() === hour
-              );
+        <AnimatePresence mode="wait">
+          {dayEvents.length === 0 ? (
+            <motion.div
+              key={`empty-${selectedDay}`}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0 }}
+            >
+              <Card className="p-8 text-center space-y-2.5">
+                <CalendarIcon className="w-8 h-8 text-[#a99eff] mx-auto" aria-hidden="true" />
+                <p className="text-sm font-bold text-white">No events scheduled for this day</p>
+                <p className="text-xs text-[#938ea8]">
+                  Pick one of the highlighted dates above to inspect the live schedule.
+                </p>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`timeline-${selectedDay}`}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0 }}
+            >
+              <Card className="p-4 sm:p-5 space-y-4">
+                {timelineHours.map((hour) => {
+                  const uniqueSlotEvents = dayEvents.filter(
+                    (evt) => new Date(evt.dateTime).getHours() === hour
+                  );
 
-              const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-              const label = `${String(displayHour).padStart(2, '0')}:00 ${
-                hour >= 12 ? 'pm' : 'am'
-              }`;
+                  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+                  const label = `${String(displayHour).padStart(2, '0')}:00 ${
+                    hour >= 12 ? 'pm' : 'am'
+                  }`;
 
-              return (
-                <div key={hour} className="flex items-start gap-4">
-                  <span className="w-16 shrink-0 text-xs font-medium text-[#7D7A8D] pt-2">
-                    {label}
-                  </span>
-                  <div className="flex-1 min-h-[44px] border-t border-dashed border-white/10 pt-2 space-y-2">
-                    {uniqueSlotEvents.map((event) => (
-                      <div
-                        key={event.id}
-                        onClick={() => onSelectEvent(event)}
-                        className="rounded-2xl bg-[#1D1B28] hover:bg-[#252234] border border-white/10 p-3 flex items-center justify-between gap-3 cursor-pointer transition"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <img
-                            src={event.imageUrl}
-                            alt={event.name}
-                            className="w-12 h-12 rounded-xl object-cover shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <p className="font-bold text-sm text-white truncate">{event.name}</p>
-                            <div className="flex items-center gap-2 text-xs text-[#9895A6] mt-0.5">
-                              <span className="w-2 h-2 rounded-full bg-[#C8F560]" />
-                              <span>{formatTimeOnly(event.dateTime)}</span>
-                              <span>•</span>
-                              <span>{formatCurrency(event.ticketPrice)}</span>
-                            </div>
-                          </div>
-                        </div>
+                  return (
+                    <div key={hour} className="flex items-start gap-3 sm:gap-4">
+                      <span className="w-16 shrink-0 text-xs font-semibold text-[#938ea8] pt-2">
+                        {label}
+                      </span>
+                      <div className="flex-1 min-h-[44px] border-t border-dashed border-white/10 pt-2.5 space-y-2.5">
+                        {uniqueSlotEvents.map((event, idx) => {
+                          const soldOut = isEventSoldOut(event.seatsAvailable);
+                          const displayTitle = formatEventDisplayTitle(event.name, soldOut);
+                          return (
+                            <motion.div
+                              key={event.id}
+                              initial={prefersReduced ? false : { opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: idx * 0.05 }}
+                              whileHover={prefersReduced ? undefined : { y: -2 }}
+                              onClick={() => onSelectEvent(event)}
+                              className="rounded-2xl bg-[#1c1a27]/90 hover:bg-[#252234] border border-white/10 hover:border-[#c8f560]/35 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer transition-colors"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <LazyImage
+                                  src={event.imageUrl}
+                                  alt={displayTitle}
+                                  containerClassName="w-16 h-12 !aspect-auto rounded-xl shrink-0"
+                                  imgClassName={soldOut ? 'grayscale opacity-75' : ''}
+                                />
+                                <div className="min-w-0 space-y-0.5">
+                                  <div className="flex items-center gap-2">
+                                    <Badge variant="violet" className="py-0.5 text-[10px]">
+                                      <CategoryIcon category={event.category} className="w-3 h-3" />
+                                      <span>{formatCategoryLabel(event.category)}</span>
+                                    </Badge>
+                                    {soldOut && (
+                                      <Badge variant="danger" className="py-0.5 text-[10px]">
+                                        Sold Out
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <p className="font-bold text-sm text-white truncate">
+                                    {displayTitle}
+                                  </p>
+                                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#aba7bd]">
+                                    <span className="inline-flex items-center gap-1">
+                                      <span className="w-2 h-2 rounded-full bg-[#c8f560]" />
+                                      {formatTimeOnly(event.dateTime)}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                      <MapPin className="w-3 h-3 text-[#a99eff]" aria-hidden="true" />
+                                      {event.venue}
+                                    </span>
+                                    <span>•</span>
+                                    <span className="font-bold text-white">
+                                      {formatCurrency(event.ticketPrice)}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectEvent(event);
-                          }}
-                          className="px-3.5 py-1.5 rounded-full bg-[#6D5DF6]/35 hover:bg-[#6D5DF6]/55 text-xs font-semibold text-[#DED8FF] shrink-0 cursor-pointer"
-                        >
-                          See Tickets
-                        </button>
+                              <Button
+                                type="button"
+                                variant="violet"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelectEvent(event);
+                                }}
+                                className="shrink-0 self-end sm:self-center"
+                              >
+                                See Tickets
+                              </Button>
+                            </motion.div>
+                          );
+                        })}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                    </div>
+                  );
+                })}
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
