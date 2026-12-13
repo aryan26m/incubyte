@@ -1,4 +1,11 @@
-import type { EventCategory, EventRecord, PublicUser, User, UserRole } from '../domain/types.js';
+import type {
+  BookingWithEvent,
+  EventCategory,
+  EventRecord,
+  PublicUser,
+  User,
+  UserRole
+} from '../domain/types.js';
 
 export interface CreateUserInput {
   id: string;
@@ -72,4 +79,18 @@ export interface IEventRepository {
   update(id: string, patch: UpdateEventPatch): EventRecord | null;
   delete(id: string): boolean;
   addSeats(id: string, seats: number, updatedAt: string): EventRecord | null;
+}
+
+export interface CreateBookingAtomicInput {
+  bookingId: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  nowIso: string;
+}
+
+export interface IBookingRepository {
+  bookTicketsAtomic(input: CreateBookingAtomicInput): BookingWithEvent;
+  findByUserId(userId: string): BookingWithEvent[];
+  cancelBookingAtomic(bookingId: string, userId: string, nowIso: string): BookingWithEvent;
 }

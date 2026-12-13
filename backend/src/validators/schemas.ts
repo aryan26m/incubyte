@@ -94,3 +94,23 @@ export const searchEventsSchema = z.object({
     .transform((v) => v === 'true')
     .optional()
 });
+
+export const bookTicketsSchema = z.object({
+  tickets: z
+    .number({
+      required_error: 'tickets is required',
+      invalid_type_error: 'tickets must be a whole number'
+    })
+    .int('tickets must be a whole number of at least 1')
+    .min(1, 'tickets must be a whole number of at least 1')
+});
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({
+      required_error: 'seats is required',
+      invalid_type_error: 'seats must be a whole number'
+    })
+    .int('seats must be a whole number of at least 1')
+    .min(1, 'seats must be a whole number of at least 1')
+});
