@@ -1,36 +1,25 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { AuthService } from '../services/authService.js';
 import { loginSchema, registerSchema } from '../validators/schemas.js';
+import { handleRoute } from '../utils/http.js';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const payload = registerSchema.parse(req.body);
-      const result = await this.authService.register(payload);
-      res.status(201).json(result);
-    } catch (err) {
-      next(err);
-    }
-  };
+  register = handleRoute(async (req: Request, res: Response) => {
+    const payload = registerSchema.parse(req.body);
+    const result = await this.authService.register(payload);
+    res.status(201).json(result);
+  });
 
-  login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const payload = loginSchema.parse(req.body);
-      const result = await this.authService.login(payload);
-      res.status(200).json(result);
-    } catch (err) {
-      next(err);
-    }
-  };
+  login = handleRoute(async (req: Request, res: Response) => {
+    const payload = loginSchema.parse(req.body);
+    const result = await this.authService.login(payload);
+    res.status(200).json(result);
+  });
 
-  me = (req: Request, res: Response, next: NextFunction): void => {
-    try {
-      const user = this.authService.getProfile(req.user!.id);
-      res.status(200).json({ user });
-    } catch (err) {
-      next(err);
-    }
-  };
+  me = handleRoute((req: Request, res: Response) => {
+    const user = this.authService.getProfile(req.user!.id);
+    res.status(200).json({ user });
+  });
 }
