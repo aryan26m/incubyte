@@ -9,7 +9,7 @@ Generated from the final verified codebase (`backend` + `frontend`) and live end
 | Suite | Runner | Test Files | Tests Passed | Statement / Line Coverage | Branch Coverage | Function Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Backend API & Domain** | Vitest (`v2.1.9`) + Supertest | 8 | 33 / 33 | **94.70%** | 83.59% | 98.71% |
-| **Frontend React SPA** | Vitest (`v2.1.9`) + Testing Library | 6 | 11 / 11 | **70.57%** | 71.49% | 54.73% |
+| **Frontend React SPA** | Vitest (`v2.1.9`) + Testing Library | 7 | 13 / 13 | **70.57%** | 71.49% | 54.73% |
 | **Live Browser E2E** | Headless Chrome + Express + SQLite | 1 | 7 Screens Verified | — | — | — |
 
 ---
@@ -53,7 +53,9 @@ All files          |   94.70 |    83.59 |   98.71 |   94.70 |
 
 ## Frontend Test Suite (`npm --prefix frontend run test:coverage`)
 
-### Passed Test Files (6 / 6, 11 / 11 tests)
+### Passed Test Files (7 / 7, 13 / 13 tests)
+
+- `src/tests/apiClient.test.ts` — 2 tests passed (`resolveApiBase` defaulting and automatic `/api` suffix normalization)
 
 - `src/tests/AuthScreen.test.tsx` — 2 tests passed (login/register mode switching, form submission, one-click demo credential login)
 - `src/tests/DiscoverDashboard.test.tsx` — 2 tests passed (rendering upcoming & sold-out states with disabled CTA, category pills, advanced filter drawer venue & maxPrice submission)

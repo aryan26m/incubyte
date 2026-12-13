@@ -3,12 +3,10 @@ services:
     name: eventify-api
     runtime: node
     rootDir: backend
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: PORT
         value: 4000
       - key: DATABASE_PATH
@@ -16,4 +14,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: http://localhost:5173
+        value: http://localhost:5173,https://incubyte-ruby.vercel.app

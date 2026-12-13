@@ -2,6 +2,9 @@
 
 A full-stack Event Ticket Booking System built using **Test-Driven Development (TDD)** with a clean layered **Node.js / TypeScript / Express / SQLite** REST API and a dark obsidian, electric-lime, and violet **React / TypeScript / Tailwind CSS** single-page application.
 
+> **Live Application:** [https://incubyte-ruby.vercel.app/](https://incubyte-ruby.vercel.app/)  
+> **Live API Health Check:** [https://incubyte-1-vb5x.onrender.com/api/health](https://incubyte-1-vb5x.onrender.com/api/health) *(Render free tier may take ~30s on initial cold start)*
+
 ---
 
 ## Key Features

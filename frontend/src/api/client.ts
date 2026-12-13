@@ -6,7 +6,14 @@ import type {
   User
 } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
+export function resolveApiBase(raw?: string): string {
+  const trimmed = (raw ?? '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  if (trimmed === '/api' || trimmed.endsWith('/api')) return trimmed;
+  return `${trimmed}/api`;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
 
 export class ApiError extends Error {
   constructor(
