@@ -27,6 +27,17 @@ interface BookingJoinRow {
   e_image_url: string;
 }
 
+const BOOKING_JOIN_SELECT = `
+  SELECT
+    b.id, b.user_id, b.event_id, b.tickets, b.total_price, b.booked_at, b.status,
+    e.id AS e_id, e.event_code AS e_code, e.name AS e_name, e.venue AS e_venue,
+    e.category AS e_category, e.date_time AS e_date_time,
+    e.ticket_price AS e_ticket_price, e.seats_available AS e_seats_available,
+    e.image_url AS e_image_url
+  FROM bookings b
+  INNER JOIN events e ON e.id = b.event_id
+`;
+
 export class SqliteBookingRepository implements IBookingRepository {
   constructor(private readonly db: AppDatabase) {}
 
@@ -86,18 +97,7 @@ export class SqliteBookingRepository implements IBookingRepository {
 
   findByUserId(userId: string): BookingWithEvent[] {
     const rows = this.db
-      .prepare(
-        `SELECT
-          b.id, b.user_id, b.event_id, b.tickets, b.total_price, b.booked_at, b.status,
-          e.id AS e_id, e.event_code AS e_code, e.name AS e_name, e.venue AS e_venue,
-          e.category AS e_category, e.date_time AS e_date_time,
-          e.ticket_price AS e_ticket_price, e.seats_available AS e_seats_available,
-          e.image_url AS e_image_url
-        FROM bookings b
-        INNER JOIN events e ON e.id = b.event_id
-        WHERE b.user_id = ?
-        ORDER BY datetime(b.booked_at) DESC`
-      )
+      .prepare(`${BOOKING_JOIN_SELECT} WHERE b.user_id = ? ORDER BY datetime(b.booked_at) DESC`)
       .all(userId) as BookingJoinRow[];
 
     return rows.map((row) => this.mapRow(row));
@@ -146,17 +146,7 @@ export class SqliteBookingRepository implements IBookingRepository {
 
   private findJoinedById(bookingId: string): BookingWithEvent | null {
     const row = this.db
-      .prepare(
-        `SELECT
-          b.id, b.user_id, b.event_id, b.tickets, b.total_price, b.booked_at, b.status,
-          e.id AS e_id, e.event_code AS e_code, e.name AS e_name, e.venue AS e_venue,
-          e.category AS e_category, e.date_time AS e_date_time,
-          e.ticket_price AS e_ticket_price, e.seats_available AS e_seats_available,
-          e.image_url AS e_image_url
-        FROM bookings b
-        INNER JOIN events e ON e.id = b.event_id
-        WHERE b.id = ?`
-      )
+      .prepare(`${BOOKING_JOIN_SELECT} WHERE b.id = ?`)
       .get(bookingId) as BookingJoinRow | undefined;
 
     return row ? this.mapRow(row) : null;
