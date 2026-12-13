@@ -37,6 +37,11 @@ describe('Booking Flow & MyBookingsPage', () => {
 
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
     expect(onConfirm).toHaveBeenCalledWith('evt-1', 2);
+
+    const qtyInput = screen.getByLabelText(/number of tickets/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, '4');
+    expect(screen.getByText('$96.00')).toBeInTheDocument();
   });
 
   it('lists user bookings and enables cancel only for cancellable upcoming bookings', async () => {

@@ -202,4 +202,42 @@ describe('Events API (Integration)', () => {
       .set('Authorization', `Bearer ${tokens.userToken}`);
     expect(getMissing.status).toBe(404);
   });
+
+  it('accepts custom event categories beyond examples, rejects malformed JSON with 400, and deletes events cleanly even with existing bookings', async () => {
+    const customCatRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${tokens.adminToken}`)
+      .send({
+        eventCode: 'COM-01',
+        name: 'Late Night Standup',
+        venue: 'Comedy Store Manchester',
+        category: 'Comedy',
+        dateTime: futureIso(5),
+        ticketPrice: 22,
+        seatsAvailable: 50
+      });
+
+    expect(customCatRes.status).toBe(201);
+    expect(customCatRes.body.event.category).toBe('comedy');
+
+    // Book tickets then delete event as Admin (must not fail FK constraint)
+    const bookRes = await request(app)
+      .post(`/api/events/${customCatRes.body.event.id}/book`)
+      .set('Authorization', `Bearer ${tokens.userToken}`)
+      .send({ tickets: 2 });
+    expect(bookRes.status).toBe(201);
+
+    const deleteBooked = await request(app)
+      .delete(`/api/events/${customCatRes.body.event.id}`)
+      .set('Authorization', `Bearer ${tokens.adminToken}`);
+    expect(deleteBooked.status).toBe(200);
+
+    // Malformed JSON payload returns 400, not 500
+    const badJsonRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${tokens.adminToken}`)
+      .set('Content-Type', 'application/json')
+      .send('{"eventCode": broken-json');
+    expect(badJsonRes.status).toBe(400);
+  });
 });
